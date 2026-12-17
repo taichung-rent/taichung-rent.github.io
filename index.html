@@ -19,7 +19,6 @@ select,input[type=search],input[type=number]{font:inherit;font-size:16px;padding
 .ck input{width:16px;height:16px;margin:0;accent-color:var(--acc)}
 .ck:has(input:checked){border-color:var(--acc);background:#e8f1f7;color:#174a6d;font-weight:700}
 .ck:has(input:focus-visible),button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.ck small{color:var(--mute);font-weight:400}.ck.off{opacity:.45}
 .count{color:var(--mute);font-size:13px;margin-top:6px;display:flex;gap:10px;justify-content:space-between}
 .count button{border:0;background:none;color:var(--acc);padding:0;text-decoration:underline;white-space:nowrap}
 #panel{background:#fff;border:1px solid var(--line);border-radius:12px;margin-top:12px;display:none}
@@ -132,7 +131,7 @@ function load(d){
     c.rooms.forEach(r=>{r.tags=new Set((r.t||[]).map(i=>T[i]));r.tags.forEach(x=>s.add(x));r.home=homeOf(c,r.g||c.info['格局']||'')});c.tags=s});
   $('t').textContent=d.title;$('fl').href='https://line.me/R/ti/p/'+encodeURIComponent(d.line);$('fi').href=d.ig;
   boxes();render()}
-const box=(g,v,n)=>'<label class="ck"><input type="checkbox" data-g="'+g+'" value="'+esc(v)+'"'+(pick[g].has(v)?' checked':'')+'>'+esc(v)+(n==null?'':' <small>'+n+'</small>')+'</label>';
+const box=(g,v)=>'<label class="ck"><input type="checkbox" data-g="'+g+'" value="'+esc(v)+'"'+(pick[g].has(v)?' checked':'')+'>'+esc(v)+'</label>';
 function boxes(){
   const num=f=>D.cards.filter(f).length,ds={};
   D.cards.forEach(c=>{if(c.district)ds[c.district]=(ds[c.district]||0)+1});
@@ -141,7 +140,7 @@ function boxes(){
   opts('d','行政區',Object.keys(ds).sort((a,b)=>ds[b]-ds[a]).map(v=>[v,v,ds[v]]));
   opts('k','房型',KINDS.map(x=>[...x,num(c=>c.type===x[0])]));
   opts('r','房數',ROOMS.map(x=>[...x,num(c=>c.rooms.some(r=>r.home===x[0]))]));
-  const set=(name,note,g,list,f)=>{const h=list.map(v=>[v,f(v)]).filter(x=>x[1]||pick[g].has(x[0])).map(x=>box(g,x[0],x[1])).join('');
+  const set=(name,note,g,list,f)=>{const h=list.map(v=>[v,f(v)]).filter(x=>x[1]||pick[g].has(x[0])).map(x=>box(g,x[0])).join('');
     return h?'<fieldset><legend>'+name+(note?' <small>'+note+'</small>':'')+'</legend><div class="cks">'+h+'</div></fieldset>':''};
   $('groups').innerHTML=GROUPS.map(g=>set(g[0],'','t',g[1],tag)).join('');
   $('quick').innerHTML=QUICK.filter(v=>tag(v)||pick.t.has(v)).map(v=>box('t',v)).join('')}
