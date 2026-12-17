@@ -1,107 +1,182 @@
 <!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>台中專業代租．代管｜最新空房</title>
-<meta name="description" content="台中套房、整層住家最新空房，每天自動更新，可依行政區、預算、寵物、房數篩選。">
+<meta name="description" content="台中套房、整層住家、店面最新空房，每天自動更新，可依行政區、預算、房型、可養寵物、租補、獨洗、車位等條件勾選篩選。">
 <style>
 :root{--bg:#f6f4ef;--card:#fff;--ink:#1f2328;--mute:#6b7076;--line:#e3dfd6;--acc:#1f5f8b;--green:#06c755}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 -apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
-header{background:#1f2a36;color:#fff;padding:22px 16px 18px}
+button{font:inherit;cursor:pointer}
+header{background:#1f2a36;color:#fff;padding:22px 0 18px}
 header h1{margin:0;font-size:20px;letter-spacing:.5px}header p{margin:4px 0 0;color:#c9d1d9;font-size:13px}
 .wrap{max-width:860px;margin:0 auto;padding:0 14px}
-.bar{position:sticky;top:0;z-index:2;background:var(--bg);padding:12px 0 10px;border-bottom:1px solid var(--line)}
-.bar .row{display:flex;gap:8px;flex-wrap:wrap}
-select,input{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);min-width:0;flex:1 1 120px}
-.count{color:var(--mute);font-size:13px;margin-top:8px}
-.list{display:grid;gap:12px;padding:14px 0 120px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;overflow:hidden}
+.bar{position:sticky;top:0;z-index:2;background:var(--bg);padding:10px 0 8px;border-bottom:1px solid var(--line)}
+.row{display:flex;gap:8px}
+select,input[type=search],input[type=number]{font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);min-width:0}
+#q{flex:1}#s{flex:0 1 130px}
+#open{border:0;border-radius:8px;background:var(--acc);color:#fff;padding:8px 14px;font-weight:700;white-space:nowrap}
+.quick{display:flex;gap:6px;overflow-x:auto;margin-top:8px;padding-bottom:2px;scrollbar-width:none}.quick::-webkit-scrollbar{display:none}
+.ck{position:relative;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:20px;background:#fff;padding:5px 12px;font-size:14px;white-space:nowrap;cursor:pointer;user-select:none}
+.ck input{width:16px;height:16px;margin:0;accent-color:var(--acc)}
+.ck:has(input:checked){border-color:var(--acc);background:#e8f1f7;color:#174a6d;font-weight:700}
+.ck:has(input:focus-visible),button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.ck small{color:var(--mute);font-weight:400}.ck.off{opacity:.45}
+.count{color:var(--mute);font-size:13px;margin-top:6px;display:flex;gap:10px;justify-content:space-between}
+.count button{border:0;background:none;color:var(--acc);padding:0;text-decoration:underline;white-space:nowrap}
+#panel{background:#fff;border:1px solid var(--line);border-radius:12px;margin-top:12px;display:none}
+#panel.on{display:block}
+.ph{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);font-weight:700}
+.ph button{border:0;background:none;font-size:26px;line-height:1;color:var(--mute)}
+.pb{padding:4px 16px 14px}
+fieldset{border:0;margin:12px 0 0;padding:0;min-width:0}legend{padding:0;margin-bottom:6px;font-size:14px;font-weight:700}
+legend small{font-weight:400;color:var(--mute)}
+.cks{display:flex;flex-wrap:wrap;gap:8px}
+.money{display:flex;gap:8px;align-items:center}.money input{width:130px}
+.pf{display:flex;gap:10px;padding:12px 16px;border-top:1px solid var(--line);background:#fff;border-radius:0 0 12px 12px}
+.pf button{border-radius:10px;padding:10px 16px;border:1px solid var(--line);background:#fff}
+.pf .go{flex:1;border:0;background:var(--acc);color:#fff;font-weight:700}
+.list{display:grid;gap:12px;padding:14px 0 20px}
+#more{display:none;width:100%;margin:0 0 120px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:12px;font-weight:700}
+.end{height:110px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;overflow:hidden;min-width:0}
 .pics{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:4px;margin:-14px -16px 12px;background:#ddd;position:relative}
 .pics img{flex:0 0 100%;width:100%;aspect-ratio:4/3;object-fit:cover;scroll-snap-align:start;cursor:zoom-in;background:#e8e5de}
-.pw{position:relative}.n{position:absolute;right:10px;top:10px;background:rgba(0,0,0,.6);color:#fff;font-size:12px;border-radius:12px;padding:1px 9px;pointer-events:none}
-#lb{display:none;position:fixed;inset:0;z-index:9;background:#000;overflow-y:auto}#lb img{width:100%;display:block;margin-bottom:4px}
-#lb b{position:fixed;top:8px;right:12px;color:#fff;font-size:30px;line-height:1;cursor:pointer;background:rgba(0,0,0,.5);border-radius:50%;width:40px;height:40px;text-align:center}
+.pw{position:relative}.n{position:absolute;right:-4px;top:10px;background:rgba(0,0,0,.6);color:#fff;font-size:12px;border-radius:12px;padding:1px 9px;pointer-events:none}
+#lb{display:none;position:fixed;inset:0;z-index:9;background:#000;overflow-y:auto}#lb img{width:100%;max-width:1100px;margin:0 auto 4px;display:block}
+#lb button{position:fixed;top:8px;right:12px;color:#fff;font-size:30px;line-height:1;background:rgba(0,0,0,.5);border:0;border-radius:50%;width:44px;height:44px}
 .top{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
 .place{font-weight:700;font-size:17px}.tag{font-size:12px;color:var(--acc);border:1px solid var(--acc);border-radius:20px;padding:0 8px;margin-left:6px;font-weight:400;white-space:nowrap}
 .price{font-weight:700;font-size:18px;color:#b3261e;white-space:nowrap}
-.rooms{margin:6px 0 4px;color:var(--ink);font-size:14px}
+.rooms{margin:6px 0 4px;font-size:14px;overflow-wrap:anywhere}
+.has{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.has span{background:#e8f1f7;color:#174a6d;border-radius:6px;padding:2px 8px;font-size:13px}
 .info{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.info span{background:#f1efe9;border-radius:6px;padding:2px 8px;font-size:13px;color:#3a3f45}
+.info span{background:#f1efe9;border-radius:6px;padding:2px 8px;font-size:13px;color:#3a3f45;overflow-wrap:anywhere}
 .meta{display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:8px}
 .meta small{color:var(--mute)}
 .ask{background:var(--green);color:#fff;text-decoration:none;border-radius:8px;padding:6px 12px;font-size:14px;white-space:nowrap}
 .empty{text-align:center;color:var(--mute);padding:40px 0}
-.fab{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 14px;display:flex;gap:10px;justify-content:center}
+.fab{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 14px;display:flex;gap:10px;justify-content:center;z-index:3}
 .fab a{flex:1;max-width:300px;text-align:center;text-decoration:none;border-radius:10px;padding:11px 0;font-weight:700}
 .fab .l{background:var(--green);color:#fff}.fab .i{background:#fff;color:#1f2328;border:1px solid var(--line)}
+@media(max-width:700px){
+#panel{position:fixed;inset:0;z-index:8;margin:0;border:0;border-radius:0}
+#panel.on{display:flex;flex-direction:column}.pb{flex:1;overflow-y:auto}.pf{border-radius:0}
+.money input{flex:1;width:0}body.lock{overflow:hidden}#s{flex:0 0 96px}}
 </style></head><body>
 <header><div class="wrap"><h1 id="t">台中專業代租．代管｜最新空房</h1><p>物件每天自動更新，租出去就會下架。點照片看大圖，約看房請加官方 LINE。</p></div></header>
 <div class="wrap">
   <div class="bar">
     <div class="row">
-      <select id="d"><option value="">全部行政區</option></select>
-      <select id="k"><option value="">套房＋整層住家</option><option>套房</option><option>整層住家</option></select>
-      <select id="p"><option value="">寵物：不限</option><option value="both">可養寵物（貓狗都可以）</option><option value="cat">可養貓</option></select>
-      <select id="r"><option value="">格局：不限</option><option value="2">2房</option><option value="3">3房</option><option value="4">4房以上</option></select>
-      <input id="b" type="number" inputmode="numeric" placeholder="預算上限（元）">
-      <select id="s"><option value="new">最新上架</option><option value="low">租金低→高</option><option value="high">租金高→低</option></select>
+      <input id="q" type="search" placeholder="搜尋路名、區域" aria-label="搜尋路名、區域">
+      <select id="s" aria-label="排序"><option value="new">最新</option><option value="low">租金低→高</option><option value="high">租金高→低</option></select>
+      <button id="open" type="button" aria-expanded="false" aria-controls="panel">篩選</button>
     </div>
-    <div class="count" id="c"></div>
+    <div class="quick" id="quick"></div>
+    <div class="count"><span id="c" aria-live="polite">物件載入中…</span><button id="clr" type="button" hidden>清除條件</button></div>
   </div>
+  <form id="panel" onsubmit="return false">
+    <div class="ph"><span>勾選你要的條件</span><button type="button" id="x" aria-label="關閉">×</button></div>
+    <div class="pb">
+      <fieldset><legend>月租金</legend><div class="money"><input id="lo" type="number" inputmode="numeric" min="0" step="1000" placeholder="最低" aria-label="最低月租"> ～ <input id="hi" type="number" inputmode="numeric" min="0" step="1000" placeholder="最高" aria-label="最高月租"></div></fieldset>
+      <div id="groups"></div>
+    </div>
+    <div class="pf"><button type="button" id="clr2">清除</button><button type="button" class="go" id="go">看物件</button></div>
+  </form>
   <div class="list" id="list"></div>
+  <button id="more" type="button">看更多物件</button><div class="end"></div>
 </div>
-<div id="lb"><b onclick="closeLb()">×</b><div id="lbi"></div></div>
-<div class="fab"><a class="l" id="fl" target="_blank" rel="noopener">加官方 LINE 詢問</a><a class="i" id="fi" target="_blank" rel="noopener">追蹤 IG</a></div>
+<div id="lb"><button type="button" id="lbx" aria-label="關閉">×</button><div id="lbi"></div></div>
+<div class="fab"><a class="l" id="fl" target="_blank" rel="noopener" href="https://line.me/R/ti/p/%40780mvtto">加官方 LINE 詢問</a><a class="i" id="fi" target="_blank" rel="noopener" href="https://www.instagram.com/tc888_home/">追蹤 IG</a></div>
 <script>
 const API='https://script.google.com/macros/s/AKfycbx53-V48OnsjbJeUUG9-xyIN0oQFAZIuL4tv4k3bJi_9Md65ahnwy-HHzbxE2u_UCI-/exec?format=json';
-let D;
-function boot(){
-
+// 勾選條件：同一組「行政區」「房型」勾幾個就多看幾種；其他條件要全部符合。條件名稱由 Apps Script 的 tagsOf() 決定。
+const QUICK=['可租補','可養貓','可養狗','獨立洗衣機','陽台','電梯','機車位','汽車位','可入戶籍'];
+const KINDS=['套房','1房','2房','3房','4房以上','整棟透天','店面'];
+const GROUPS=[['寵物',['可養貓','可養狗']],['租約',['可租補','可入戶籍','可報稅','可短租','可營登']],
+  ['洗衣、衛浴、廚房',['陽台','獨立洗衣機','獨曬','乾濕分離','衛浴開窗','流理台','飲水機','變頻冷氣']],
+  ['大樓、垃圾',['電梯','爬梯','管理員／代收包裹','子母車','全新／新裝潢']],
+  ['車位（含可另外承租）',['機車位','汽車位','平面車位','機械車位']],['費用',['台電計費','免另付管理費','含網路']]];
 const $=id=>document.getElementById(id);
-const lineUrl='https://line.me/R/ti/p/'+encodeURIComponent(D.line);
-$('t').textContent=D.title;$('fl').href=lineUrl;$('fi').href=D.ig;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const money=n=>n==null?'':'$'+n.toLocaleString('en-US');
-[...new Set(D.cards.map(c=>c.district).filter(Boolean))].sort().forEach(x=>{const o=document.createElement('option');o.textContent=x;$('d').appendChild(o)});
 const img=(id,w)=>'https://drive.google.com/thumbnail?id='+encodeURIComponent(id)+'&sz=w'+w;
-const fb=id=>"this.onerror=null;this.src='https://lh3.googleusercontent.com/d/"+id+"=w900'";
-function openLb(i){const c=shown[i];$('lbi').innerHTML=c.photos.map(id=>'<img loading="lazy" src="'+img(id,1600)+'">').join('');$('lb').style.display='block';$('lb').scrollTop=0;document.body.style.overflow='hidden'}
-function closeLb(){$('lb').style.display='none';document.body.style.overflow=''}
-let shown=[];
-function pets(t){t=String(t||'');
-  if(!t||/禁寵|不可寵|不可養|禁止寵物|謝絕寵物/.test(t))return{cat:false,dog:false};
-  const any=/可寵|寵物可|可養/.test(t);
-  return{cat:(any||/貓/.test(t))&&!/(禁|不可|不能)[^，,。、]{0,3}貓/.test(t),dog:(any||/狗|犬/.test(t))&&!/(禁|不可|不能)[^，,。、]{0,3}(狗|犬)/.test(t)}}
-function roomsOf(t){const m=String(t||'').match(/([0-9一二兩三四五六])房/);if(!m)return 0;return '0一二三四五六'.indexOf(m[1])>0?'0一二三四五六'.indexOf(m[1]):m[1]==='兩'?2:+m[1]}
-D.cards.forEach(c=>{c.pet=pets(c.info['寵物']);c.nr=roomsOf(c.info['格局'])});
+const PAGE=24;
+let D={cards:[]},shown=[],lim=PAGE,pick={d:new Set(),k:new Set(),t:new Set()};
+function roomsOf(t){t=String(t||'');const p=t.match(/([0-9])\+1房/);if(p)return +p[1];
+  const m=t.match(/([0-9]+|[一二兩三四五六七八九])房(?!號)/);if(!m)return 0;return /\d/.test(m[1])?+m[1]:m[1]==='兩'?2:'0一二三四五六七八九'.indexOf(m[1])}
+function kindsOf(c,g){const n=roomsOf(g),o=[];
+  if(c.type==='店面')return['店面'];
+  if(c.type==='套房'&&n<2)o.push('套房');
+  if(n)o.push(n>3?'4房以上':n+'房');
+  if(c.type!=='套房'&&/透天|別墅/.test(g)&&!/套/.test(g))o.push('整棟透天');
+  return o}
+function load(d){
+  D=d;const T=d.tags||[];
+  D.cards.forEach(c=>{const s=new Set();
+    c.rooms.forEach(r=>{r.tags=new Set((r.t||[]).map(i=>T[i]));r.tags.forEach(x=>s.add(x));r.kinds=kindsOf(c,r.g||c.info['格局']||'')});c.tags=s});
+  $('t').textContent=d.title;$('fl').href='https://line.me/R/ti/p/'+encodeURIComponent(d.line);$('fi').href=d.ig;
+  boxes();render()}
+const box=(g,v,n)=>'<label class="ck"><input type="checkbox" data-g="'+g+'" value="'+esc(v)+'"'+(pick[g].has(v)?' checked':'')+'>'+esc(v)+(n==null?'':' <small>'+n+'</small>')+'</label>';
+function boxes(){
+  const num=f=>D.cards.filter(f).length,ds={};
+  D.cards.forEach(c=>{if(c.district)ds[c.district]=(ds[c.district]||0)+1});
+  const tag=v=>num(c=>c.tags.has(v)),kind=v=>num(c=>c.rooms.some(r=>r.kinds.includes(v)));
+  const set=(name,note,g,list,f)=>{const h=list.map(v=>[v,f(v)]).filter(x=>x[1]||pick[g].has(x[0])).map(x=>box(g,x[0],x[1])).join('');
+    return h?'<fieldset><legend>'+name+(note?' <small>'+note+'</small>':'')+'</legend><div class="cks">'+h+'</div></fieldset>':''};
+  $('groups').innerHTML=set('行政區','可複選','d',Object.keys(ds).sort((a,b)=>ds[b]-ds[a]),v=>ds[v]||0)+set('房型','可複選','k',KINDS,kind)
+    +GROUPS.map(g=>set(g[0],'','t',g[1],tag)).join('');
+  $('quick').innerHTML=QUICK.filter(v=>tag(v)||pick.t.has(v)).map(v=>box('t',v)).join('')}
+// 同一間要同時符合租金、房型和全部條件，不會拿 A 間的陽台配 B 間的租金
+function fit(c,r,lo,hi){return(!lo||(r.rent!=null&&r.rent>=lo))&&(!hi||(r.rent!=null&&r.rent<=hi))&&(!pick.k.size||r.kinds.some(k=>pick.k.has(k)))&&[...pick.t].every(t=>r.tags.has(t))}
+const norm=s=>String(s).replace(/\s+/g,'').replace(/臺/g,'台');
 function render(){
-  const d=$('d').value,k=$('k').value,b=parseInt($('b').value,10),s=$('s').value,p=$('p').value,r=+$('r').value;
-  let list=D.cards.filter(c=>(!d||c.district===d)&&(!k||c.type===k)&&(isNaN(b)||(c.min!=null&&c.min<=b))
-    &&(!p||(p==='cat'?c.pet.cat:c.pet.cat&&c.pet.dog))
-    &&(!r||(c.type==='整層住家'&&(r>=4?c.nr>=4:c.nr===r))));
-  if(s==='low')list=list.slice().sort((a,b)=>(a.min??1e9)-(b.min??1e9));
-  if(s==='high')list=list.slice().sort((a,b)=>(b.max??0)-(a.max??0));
-  $('c').textContent='共 '+list.length+' 個物件'+(D.latest?'｜最後更新 '+D.latest:'');
-  if(!list.length){$('list').innerHTML='<div class="empty">目前沒有符合的物件，加 LINE 告訴我們需求，有新空房第一時間通知你。</div>';return}
+  const q=norm($('q').value),lo=+$('lo').value||0,hi=+$('hi').value||0,s=$('s').value;
+  let list=D.cards.filter(c=>(!pick.d.size||pick.d.has(c.district))&&(!q||norm('台中市'+c.district+c.road+c.type).includes(q)));
+  list=list.map(c=>({c,ok:c.rooms.filter(r=>fit(c,r,lo,hi))})).filter(x=>x.ok.length);
+  const low=x=>Math.min(...x.ok.map(r=>r.rent??1e9)),high=x=>Math.max(...x.ok.map(r=>r.rent??0));
+  if(s==='low')list.sort((a,b)=>low(a)-low(b));
+  else if(s==='high')list.sort((a,b)=>high(b)-high(a));
+  else list.sort((a,b)=>!!b.c.photos.length-!!a.c.photos.length);   // 還沒有照片的排後面，其他照最新
   shown=list;
-  $('list').innerHTML=list.map((c,i)=>{
-    const price=c.min==null?'':(c.min===c.max?money(c.min):money(c.min)+'～'+money(c.max));
-    const rooms=c.rooms.filter(r=>r.room||r.rent!=null).map(r=>esc((r.room?r.room+' ':'')+money(r.rent))).join('／');
-    const info=Object.keys(c.info).map(f=>'<span>'+esc(f)+'：'+esc(c.info[f])+'</span>').join('');
-    const msg='你好，想詢問 '+c.district+c.road+(c.min!=null?' '+money(c.min):'')+' 的物件';
-    const pics=c.photos&&c.photos.length?'<div class="pw"><div class="pics">'+c.photos.map((id,j)=>'<img '+(j?'loading="lazy" ':'')+'src="'+img(id,900)+'" onerror="'+fb(id)+'" onclick="openLb('+i+')" alt="">').join('')+'</div><span class="n">'+c.photos.length+(c.photos.length>1?' 張・左右滑':' 張')+'</span></div>':'';
-    return '<div class="card">'+pics+'<div class="top"><div class="place">'+esc(c.district+c.road)+'<span class="tag">'+esc(c.type)+'</span></div><div class="price">'+price+'</div></div>'
-      +(c.rooms.length>1&&rooms?'<div class="rooms">'+rooms+'</div>':'')
-      +(info?'<div class="info">'+info+'</div>':'')
-      +'<div class="meta"><small>'+(c.photos&&c.photos.length?'':'照片請洽 LINE・')+'更新 '+esc(c.updated.slice(5,10).replace('-','/'))+'</small>'
-      +'<a class="ask" target="_blank" rel="noopener" href="https://line.me/R/oaMessage/'+encodeURIComponent(D.line)+'/?'+encodeURIComponent(msg)+'">LINE 問這間</a></div></div>';
-  }).join('');
-}
-['d','k','p','r','b','s'].forEach(id=>$(id).addEventListener('input',render));render();
-
-window.openLb=openLb;window.closeLb=closeLb;
-}
-document.getElementById('c').textContent='物件載入中…';
-fetch(API,{credentials:'omit'}).then(r=>r.json()).then(d=>{D=d;boot()}).catch(()=>{
-  document.getElementById('c').textContent='物件載入失敗，請重新整理，或直接加 LINE 詢問。';
-  const l=document.getElementById('fl');l.href='https://line.me/R/ti/p/'+encodeURIComponent('@780mvtto');
-});
+  const n=pick.d.size+pick.k.size+pick.t.size+(lo?1:0)+(hi?1:0);
+  $('open').textContent=n?'篩選（'+n+'）':'篩選';$('clr').hidden=!n&&!q;
+  $('c').textContent='共 '+list.length+' 個物件'+(D.latest?'｜更新 '+D.latest.slice(5).replace('-','/'):'');
+  $('go').textContent='看 '+list.length+' 個物件';
+  $('more').style.display=list.length>lim?'block':'none';
+  if(!list.length){$('list').innerHTML='<div class="empty">目前沒有符合的物件，可以少勾幾個條件，<br>或加 LINE 告訴我們需求，有新空房第一時間通知你。</div>';return}
+  $('list').innerHTML=list.slice(0,lim).map(card).join('')}
+function card(x,i){
+  const c=x.c,rs=x.ok.map(r=>r.rent).filter(v=>v!=null),a=Math.min(...rs),b=Math.max(...rs);
+  const price=!rs.length?'':a===b?money(a):money(a)+'～'+money(b);
+  const rooms=[...new Set(x.ok.filter(r=>r.room||r.rent!=null).map(r=>esc((r.room?r.room+' ':'')+money(r.rent))))];
+  const tags=new Set(x.ok.flatMap(r=>[...r.tags]));
+  const has=[...pick.t,...GROUPS.slice(0,4).flatMap(g=>g[1])].filter((v,j,l)=>tags.has(v)&&l.indexOf(v)===j&&(pick.t.has(v)||!/^(電梯|爬梯|子母車)$/.test(v)));
+  const info=Object.keys(c.info).map(f=>'<span>'+esc(f)+'：'+esc(c.info[f])+'</span>').join('');
+  const msg='你好，想詢問 '+c.district+c.road+(rs.length?' '+money(a):'')+' 的物件';
+  const pics=c.photos.length?'<div class="pw"><div class="pics">'+c.photos.map(id=>'<img loading="lazy" src="'+img(id,900)+'" data-id="'+esc(id)+'" data-i="'+i+'" alt="'+esc(c.district+c.road)+'">').join('')+'</div><span class="n">'+c.photos.length+(c.photos.length>1?' 張・左右滑':' 張')+'</span></div>':'';
+  return '<div class="card">'+pics+'<div class="top"><div class="place">'+esc(c.district+c.road)+'<span class="tag">'+esc(c.type)+'</span></div><div class="price">'+price+'</div></div>'
+    +(rooms.length>1?'<div class="rooms">'+rooms.join('／')+'</div>':'')
+    +(has.length?'<div class="has">'+has.map(v=>'<span>✓ '+esc(v)+'</span>').join('')+'</div>':'')
+    +(info?'<div class="info">'+info+'</div>':'')
+    +'<div class="meta"><small>'+(c.photos.length?'':'照片請洽 LINE・')+'更新 '+esc(c.updated.slice(5,10).replace('-','/'))+'</small>'
+    +'<a class="ask" target="_blank" rel="noopener" href="https://line.me/R/oaMessage/'+encodeURIComponent(D.line)+'/?'+encodeURIComponent(msg)+'">LINE 問這間</a></div></div>'}
+function again(){lim=PAGE;render()}
+function panel(on){$('panel').classList.toggle('on',on);document.body.classList.toggle('lock',on);$('open').setAttribute('aria-expanded',on)}
+function clear(){Object.values(pick).forEach(s=>s.clear());$('q').value=$('lo').value=$('hi').value='';document.querySelectorAll('.ck input').forEach(e=>e.checked=false);again()}
+document.addEventListener('change',e=>{const g=e.target.dataset&&e.target.dataset.g;if(!g)return;
+  const v=e.target.value,on=e.target.checked;pick[g][on?'add':'delete'](v);
+  document.querySelectorAll('.ck input').forEach(o=>{if(o.dataset.g===g&&o.value===v)o.checked=on});again()});
+['q','lo','hi','s'].forEach(id=>$(id).addEventListener('input',again));
+$('open').onclick=()=>{const on=!$('panel').classList.contains('on');panel(on);if(on&&innerWidth>700)$('panel').scrollIntoView({block:'center'})};
+$('x').onclick=()=>panel(false);$('go').onclick=()=>{panel(false);$('list').scrollIntoView();scrollBy(0,-130)};
+$('clr').onclick=$('clr2').onclick=clear;$('more').onclick=()=>{lim+=PAGE;render()};
+const closeLb=()=>{$('lb').style.display='none';document.body.style.overflow=''};
+$('lbx').onclick=closeLb;addEventListener('keydown',e=>{if(e.key==='Escape'){closeLb();panel(false)}});
+$('list').addEventListener('click',e=>{const i=e.target.dataset.i;if(i==null)return;
+  $('lbi').innerHTML=shown[i].c.photos.map(id=>'<img loading="lazy" src="'+img(id,1600)+'" alt="">').join('');$('lb').style.display='block';$('lb').scrollTop=0;document.body.style.overflow='hidden'});
+$('list').addEventListener('error',e=>{const t=e.target,id=t.dataset&&t.dataset.id;if(id&&!t.dataset.f){t.dataset.f=1;t.src='https://lh3.googleusercontent.com/d/'+id+'=w900'}},true);
+// 先顯示上次看過的資料（一小時內），背景再抓最新的
+let had=false;
+try{const o=JSON.parse(localStorage.getItem('cards')||'null');if(o&&Date.now()-o.at<36e5){load(o.d);had=true}}catch(e){}
+fetch(API,{credentials:'omit'}).then(r=>r.json()).then(d=>{const raw=JSON.stringify({at:Date.now(),d});load(d);try{localStorage.setItem('cards',raw)}catch(e){}})
+  .catch(()=>{if(!had)$('c').textContent='物件載入失敗，請重新整理，或直接加 LINE 詢問。'});
 </script></body></html>
