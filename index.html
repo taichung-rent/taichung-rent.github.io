@@ -30,6 +30,7 @@ select,input[type=search],input[type=number]{font:inherit;font-size:16px;padding
 fieldset{border:0;margin:12px 0 0;padding:0;min-width:0}legend{padding:0;margin-bottom:6px;font-size:14px;font-weight:700}
 legend small{font-weight:400;color:var(--mute)}
 .cks{display:flex;flex-wrap:wrap;gap:8px}
+.two{display:flex;gap:10px;margin-top:12px}.two label,#rw{flex:1;min-width:0;font-size:14px;font-weight:700}.two select,#rw select{display:block;width:100%;margin-top:6px;font-weight:400}#rw{display:block;margin-top:12px}#rw[hidden]{display:none}
 .money{display:flex;gap:8px;align-items:center}.money input{width:130px}
 .pf{display:flex;gap:10px;padding:12px 16px;border-top:1px solid var(--line);background:#fff;border-radius:0 0 12px 12px}
 .pf button{border-radius:10px;padding:10px 16px;border:1px solid var(--line);background:#fff}
@@ -76,6 +77,8 @@ legend small{font-weight:400;color:var(--mute)}
   <form id="panel" onsubmit="return false">
     <div class="ph"><span>勾選你要的條件</span><button type="button" id="x" aria-label="關閉">×</button></div>
     <div class="pb">
+      <div class="two"><label>行政區<select id="d"></select></label><label>房型<select id="k"></select></label></div>
+      <label id="rw" hidden>住家房數<select id="r"></select></label>
       <fieldset><legend>月租金</legend><div class="money"><input id="lo" type="number" inputmode="numeric" min="0" step="1000" placeholder="最低" aria-label="最低月租"> ～ <input id="hi" type="number" inputmode="numeric" min="0" step="1000" placeholder="最高" aria-label="最高月租"></div></fieldset>
       <div id="groups"></div>
     </div>
@@ -88,56 +91,56 @@ legend small{font-weight:400;color:var(--mute)}
 <div class="fab"><a class="l" id="fl" target="_blank" rel="noopener" href="https://line.me/R/ti/p/%40780mvtto">加官方 LINE 詢問</a><a class="i" id="fi" target="_blank" rel="noopener" href="https://www.instagram.com/tc888_home/">追蹤 IG</a></div>
 <script>
 const API='https://script.google.com/macros/s/AKfycbx53-V48OnsjbJeUUG9-xyIN0oQFAZIuL4tv4k3bJi_9Md65ahnwy-HHzbxE2u_UCI-/exec?format=json';
-// 勾選條件：同一組「行政區」「房型」勾幾個就多看幾種；其他條件要全部符合。條件名稱由 Apps Script 的 tagsOf() 決定。
+// 勾選的條件要全部符合。條件名稱由 Apps Script 的 tagsOf() 決定。
 const QUICK=['可租補','可養貓','可養狗','獨立洗衣機','陽台','電梯','機車位','汽車位','可入戶籍'];
-const KINDS=['套房','1房','2房','3房','4房以上','整棟透天','店面'];
-const GROUPS=[['寵物',['可養貓','可養狗']],['租約',['可租補','可入戶籍','可報稅','可短租','可營登']],
-  ['洗衣、衛浴、廚房',['陽台','獨立洗衣機','獨曬','乾濕分離','衛浴開窗','流理台','飲水機','變頻冷氣']],
-  ['大樓、垃圾',['電梯','爬梯','管理員／代收包裹','子母車','全新／新裝潢']],
-  ['車位（含可另外承租）',['機車位','汽車位','平面車位','機械車位']],['費用',['台電計費','免另付管理費','含網路']]];
+const KINDS=[['套房','套房'],['整層住家','住家'],['店面','店面']];
+const ROOMS=[['2','2房'],['3','3房'],['4','4房以上（含透天）']];
+const GROUPS=[['寵物',['可養貓','可養狗']],['租約、電費',['可租補','可入戶籍','可報稅','可短租','可營登','台電計費']],
+  ['洗衣、廚房',['陽台','獨立洗衣機','獨曬','流理台']],['大樓',['電梯','爬梯','管理員／代收包裹']],['車位（含可另外承租）',['機車位','汽車位']]];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const money=n=>n==null?'':'$'+n.toLocaleString('en-US');
 const img=(id,w)=>'https://drive.google.com/thumbnail?id='+encodeURIComponent(id)+'&sz=w'+w;
 const PAGE=24;
-let D={cards:[]},shown=[],lim=PAGE,pick={d:new Set(),k:new Set(),t:new Set()};
+let D={cards:[]},shown=[],lim=PAGE,pick={t:new Set()};
 function roomsOf(t){t=String(t||'');const p=t.match(/([0-9])\+1房/);if(p)return +p[1];
   const m=t.match(/([0-9]+|[一二兩三四五六七八九])房(?!號)/);if(!m)return 0;return /\d/.test(m[1])?+m[1]:m[1]==='兩'?2:'0一二三四五六七八九'.indexOf(m[1])}
-function kindsOf(c,g){const n=roomsOf(g),o=[];
-  if(c.type==='店面')return['店面'];
-  if(c.type==='套房'&&n<2)o.push('套房');
-  if(n)o.push(n>3?'4房以上':n+'房');
-  if(c.type!=='套房'&&/透天|別墅/.test(g)&&!/套/.test(g))o.push('整棟透天');
-  return o}
+// 住家幾房：沒寫房數的透天、別墅算 4房以上
+function homeOf(c,g){const n=roomsOf(g);return c.type!=='整層住家'?'':n>3||(!n&&/透天|別墅/.test(g))?'4':String(n)}
 function load(d){
   D=d;const T=d.tags||[];
   D.cards.forEach(c=>{const s=new Set();
-    c.rooms.forEach(r=>{r.tags=new Set((r.t||[]).map(i=>T[i]));r.tags.forEach(x=>s.add(x));r.kinds=kindsOf(c,r.g||c.info['格局']||'')});c.tags=s});
+    c.rooms.forEach(r=>{r.tags=new Set((r.t||[]).map(i=>T[i]));r.tags.forEach(x=>s.add(x));r.home=homeOf(c,r.g||c.info['格局']||'')});c.tags=s});
   $('t').textContent=d.title;$('fl').href='https://line.me/R/ti/p/'+encodeURIComponent(d.line);$('fi').href=d.ig;
   boxes();render()}
 const box=(g,v,n)=>'<label class="ck"><input type="checkbox" data-g="'+g+'" value="'+esc(v)+'"'+(pick[g].has(v)?' checked':'')+'>'+esc(v)+(n==null?'':' <small>'+n+'</small>')+'</label>';
 function boxes(){
   const num=f=>D.cards.filter(f).length,ds={};
   D.cards.forEach(c=>{if(c.district)ds[c.district]=(ds[c.district]||0)+1});
-  const tag=v=>num(c=>c.tags.has(v)),kind=v=>num(c=>c.rooms.some(r=>r.kinds.includes(v)));
+  const tag=v=>num(c=>c.tags.has(v));
+  const opts=(id,all,list)=>{const v=$(id).value;$(id).innerHTML='<option value="">'+all+'</option>'+list.filter(x=>x[2]||x[0]===v).map(x=>'<option value="'+esc(x[0])+'">'+esc(x[1])+'（'+x[2]+'）</option>').join('');$(id).value=v};
+  opts('d','全部行政區',Object.keys(ds).sort((a,b)=>ds[b]-ds[a]).map(v=>[v,v,ds[v]]));
+  opts('k','全部房型',KINDS.map(x=>[...x,num(c=>c.type===x[0])]));
+  opts('r','不限',ROOMS.map(x=>[...x,num(c=>c.rooms.some(r=>r.home===x[0]))]));
   const set=(name,note,g,list,f)=>{const h=list.map(v=>[v,f(v)]).filter(x=>x[1]||pick[g].has(x[0])).map(x=>box(g,x[0],x[1])).join('');
     return h?'<fieldset><legend>'+name+(note?' <small>'+note+'</small>':'')+'</legend><div class="cks">'+h+'</div></fieldset>':''};
-  $('groups').innerHTML=set('行政區','可複選','d',Object.keys(ds).sort((a,b)=>ds[b]-ds[a]),v=>ds[v]||0)+set('房型','可複選','k',KINDS,kind)
-    +GROUPS.map(g=>set(g[0],'','t',g[1],tag)).join('');
+  $('groups').innerHTML=GROUPS.map(g=>set(g[0],'','t',g[1],tag)).join('');
   $('quick').innerHTML=QUICK.filter(v=>tag(v)||pick.t.has(v)).map(v=>box('t',v)).join('')}
 // 同一間要同時符合租金、房型和全部條件，不會拿 A 間的陽台配 B 間的租金
-function fit(c,r,lo,hi){return(!lo||(r.rent!=null&&r.rent>=lo))&&(!hi||(r.rent!=null&&r.rent<=hi))&&(!pick.k.size||r.kinds.some(k=>pick.k.has(k)))&&[...pick.t].every(t=>r.tags.has(t))}
+function fit(c,r,lo,hi,h){return(!lo||(r.rent!=null&&r.rent>=lo))&&(!hi||(r.rent!=null&&r.rent<=hi))&&(!h||r.home===h)&&[...pick.t].every(t=>r.tags.has(t))}
 const norm=s=>String(s).replace(/\s+/g,'').replace(/臺/g,'台');
 function render(){
-  const q=norm($('q').value),lo=+$('lo').value||0,hi=+$('hi').value||0,s=$('s').value;
-  let list=D.cards.filter(c=>(!pick.d.size||pick.d.has(c.district))&&(!q||norm('台中市'+c.district+c.road+c.type).includes(q)));
-  list=list.map(c=>({c,ok:c.rooms.filter(r=>fit(c,r,lo,hi))})).filter(x=>x.ok.length);
+  const q=norm($('q').value),lo=+$('lo').value||0,hi=+$('hi').value||0,s=$('s').value,d=$('d').value,k=$('k').value;
+  $('rw').hidden=k!=='整層住家';if(k!=='整層住家')$('r').value='';
+  const h=$('r').value;
+  let list=D.cards.filter(c=>(!d||c.district===d)&&(!k||c.type===k)&&(!q||norm('台中市'+c.district+c.road+c.type).includes(q)));
+  list=list.map(c=>({c,ok:c.rooms.filter(r=>fit(c,r,lo,hi,h))})).filter(x=>x.ok.length);
   const low=x=>Math.min(...x.ok.map(r=>r.rent??1e9)),high=x=>Math.max(...x.ok.map(r=>r.rent??0));
   if(s==='low')list.sort((a,b)=>low(a)-low(b));
   else if(s==='high')list.sort((a,b)=>high(b)-high(a));
   else list.sort((a,b)=>!!b.c.photos.length-!!a.c.photos.length);   // 還沒有照片的排後面，其他照最新
   shown=list;
-  const n=pick.d.size+pick.k.size+pick.t.size+(lo?1:0)+(hi?1:0);
+  const n=pick.t.size+[d,k,h,lo,hi].filter(Boolean).length;
   $('open').textContent=n?'篩選（'+n+'）':'篩選';$('clr').hidden=!n&&!q;
   $('c').textContent='共 '+list.length+' 個物件'+(D.latest?'｜更新 '+D.latest.slice(5).replace('-','/'):'');
   $('go').textContent='看 '+list.length+' 個物件';
@@ -149,7 +152,7 @@ function card(x,i){
   const price=!rs.length?'':a===b?money(a):money(a)+'～'+money(b);
   const rooms=[...new Set(x.ok.filter(r=>r.room||r.rent!=null).map(r=>esc((r.room?r.room+' ':'')+money(r.rent))))];
   const tags=new Set(x.ok.flatMap(r=>[...r.tags]));
-  const has=[...pick.t,...GROUPS.slice(0,4).flatMap(g=>g[1])].filter((v,j,l)=>tags.has(v)&&l.indexOf(v)===j&&(pick.t.has(v)||!/^(電梯|爬梯|子母車)$/.test(v)));
+  const has=[...pick.t,...GROUPS.flatMap(g=>g[1])].filter((v,j,l)=>tags.has(v)&&l.indexOf(v)===j&&(pick.t.has(v)||!/^(電梯|爬梯|台電計費|機車位|汽車位)$/.test(v)));
   const info=Object.keys(c.info).map(f=>'<span>'+esc(f)+'：'+esc(c.info[f])+'</span>').join('');
   const msg='你好，想詢問 '+c.district+c.road+(rs.length?' '+money(a):'')+' 的物件';
   const pics=c.photos.length?'<div class="pw"><div class="pics">'+c.photos.map(id=>'<img loading="lazy" src="'+img(id,900)+'" data-id="'+esc(id)+'" data-i="'+i+'" alt="'+esc(c.district+c.road)+'">').join('')+'</div><span class="n">'+c.photos.length+(c.photos.length>1?' 張・左右滑':' 張')+'</span></div>':'';
@@ -161,11 +164,11 @@ function card(x,i){
     +'<a class="ask" target="_blank" rel="noopener" href="https://line.me/R/oaMessage/'+encodeURIComponent(D.line)+'/?'+encodeURIComponent(msg)+'">LINE 問這間</a></div></div>'}
 function again(){lim=PAGE;render()}
 function panel(on){$('panel').classList.toggle('on',on);document.body.classList.toggle('lock',on);$('open').setAttribute('aria-expanded',on)}
-function clear(){Object.values(pick).forEach(s=>s.clear());$('q').value=$('lo').value=$('hi').value='';document.querySelectorAll('.ck input').forEach(e=>e.checked=false);again()}
+function clear(){Object.values(pick).forEach(s=>s.clear());['q','lo','hi','d','k','r'].forEach(id=>$(id).value='');document.querySelectorAll('.ck input').forEach(e=>e.checked=false);again()}
 document.addEventListener('change',e=>{const g=e.target.dataset&&e.target.dataset.g;if(!g)return;
   const v=e.target.value,on=e.target.checked;pick[g][on?'add':'delete'](v);
   document.querySelectorAll('.ck input').forEach(o=>{if(o.dataset.g===g&&o.value===v)o.checked=on});again()});
-['q','lo','hi','s'].forEach(id=>$(id).addEventListener('input',again));
+['q','lo','hi','s','d','k','r'].forEach(id=>$(id).addEventListener('input',again));
 $('open').onclick=()=>{const on=!$('panel').classList.contains('on');panel(on);if(on&&innerWidth>700)$('panel').scrollIntoView({block:'center'})};
 $('x').onclick=()=>panel(false);$('go').onclick=()=>{panel(false);$('list').scrollIntoView();scrollBy(0,-130)};
 $('clr').onclick=$('clr2').onclick=clear;$('more').onclick=()=>{lim+=PAGE;render()};
