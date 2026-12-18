@@ -120,6 +120,10 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const money=n=>n==null?'':'$'+n.toLocaleString('en-US');
 const img=(id,w)=>'https://drive.google.com/thumbnail?id='+encodeURIComponent(id)+'&sz=w'+w;
 const PAGE=24;
+// 單間連結：網址 #後面 5 碼＝行政區＋路名算出來的代碼（Apps Script 求租配對用同一套算法）
+const code=c=>{let n=5381;for(const ch of c.district+c.road)n=(n*33+ch.codePointAt(0))>>>0;return n.toString(36).slice(-5)};
+const onlyOf=()=>(location.hash.match(/^#([0-9a-z]{4,8})$/)||[])[1]||'';
+let ONLY=onlyOf();
 let D={cards:[]},shown=[],lim=PAGE,pick={t:new Set()};
 function roomsOf(t){t=String(t||'');const p=t.match(/([0-9])\+1房/);if(p)return +p[1];
   const m=t.match(/([0-9]+|[一二兩三四五六七八九])房(?!號)/);if(!m)return 0;return /\d/.test(m[1])?+m[1]:m[1]==='兩'?2:'0一二三四五六七八九'.indexOf(m[1])}
@@ -151,7 +155,7 @@ function render(){
   const q=norm($('q').value),lo=+$('lo').value||0,hi=+$('hi').value||0,s=$('s').value,d=$('d').value,k=$('k').value;
   $('r').hidden=k!=='整層住家';if(k!=='整層住家')$('r').value='';
   const h=$('r').value;
-  let list=D.cards.filter(c=>(!d||c.district===d)&&(!k||c.type===k)&&(!q||norm('台中市'+c.district+c.road+c.type).includes(q)));
+  let list=D.cards.filter(c=>(!ONLY||code(c)===ONLY)&&(!d||c.district===d)&&(!k||c.type===k)&&(!q||norm('台中市'+c.district+c.road+c.type).includes(q)));
   list=list.map(c=>({c,ok:c.rooms.filter(r=>fit(c,r,lo,hi,h))})).filter(x=>x.ok.length);
   const low=x=>Math.min(...x.ok.map(r=>r.rent??1e9)),high=x=>Math.max(...x.ok.map(r=>r.rent??0));
   if(s==='low')list.sort((a,b)=>low(a)-low(b));
@@ -159,7 +163,7 @@ function render(){
   else{const few=x=>x.c.photos.length>4?0:x.c.photos.length?1:2;list.sort((a,b)=>few(a)-few(b))}   // 照片太少、沒照片的排後面，其他照最新
   shown=list;
   const n=pick.t.size+[d,k,h,lo,hi].filter(Boolean).length;
-  $('open').textContent=n?'篩選（'+n+'）':'篩選';$('clr').hidden=!n&&!q;
+  $('open').textContent=n?'篩選（'+n+'）':'篩選';$('clr').hidden=!n&&!q&&!ONLY;
   $('c').textContent='共 '+list.length+' 個物件'+(D.latest?'｜更新 '+D.latest.slice(5).replace('-','/'):'');
   $('go').textContent='看 '+list.length+' 個物件';
   $('more').style.display=list.length>lim?'block':'none';
@@ -181,8 +185,9 @@ function card(x,i){
     +'<div class="meta"><small>'+(c.photos.length?'':'照片請洽 LINE・')+'更新 '+esc(c.updated.slice(5,10).replace('-','/'))+'</small>'
     +'<a class="ask" target="_blank" rel="noopener" href="https://line.me/R/oaMessage/'+encodeURIComponent(D.line)+'/?'+encodeURIComponent(msg)+'">LINE 問這間</a></div></div>'}
 function again(){lim=PAGE;render()}
+addEventListener('hashchange',()=>{ONLY=onlyOf();again()});
 function panel(on){$('panel').classList.toggle('on',on);document.body.classList.toggle('lock',on);$('open').setAttribute('aria-expanded',on)}
-function clear(){Object.values(pick).forEach(s=>s.clear());['q','lo','hi','d','k','r'].forEach(id=>$(id).value='');document.querySelectorAll('.ck input').forEach(e=>e.checked=false);again()}
+function clear(){if(ONLY){ONLY='';history.replaceState(null,'',location.pathname)}Object.values(pick).forEach(s=>s.clear());['q','lo','hi','d','k','r'].forEach(id=>$(id).value='');document.querySelectorAll('.ck input').forEach(e=>e.checked=false);again()}
 document.addEventListener('change',e=>{const g=e.target.dataset&&e.target.dataset.g;if(!g)return;
   const v=e.target.value,on=e.target.checked;pick[g][on?'add':'delete'](v);
   document.querySelectorAll('.ck input').forEach(o=>{if(o.dataset.g===g&&o.value===v)o.checked=on});again()});
