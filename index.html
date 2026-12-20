@@ -120,8 +120,8 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const money=n=>n==null?'':'$'+n.toLocaleString('en-US');
 const img=(id,w)=>'https://drive.google.com/thumbnail?id='+encodeURIComponent(id)+'&sz=w'+w;
 const PAGE=24;
-// 單間連結：網址 #後面 5 碼＝行政區＋路名算出來的代碼（Apps Script 求租配對用同一套算法）
-const code=c=>{let n=5381;for(const ch of c.district+c.road)n=(n*33+ch.codePointAt(0))>>>0;return n.toString(36).slice(-5)};
+// 單間連結：網址 #後面 5 碼＝行政區＋路名＋房型＋第一間的房號和租金算出來的代碼（Apps Script 求租配對用同一套算法）
+const code=c=>{const r=c.rooms[0]||{},k=c.district+c.road+'|'+c.type+'|'+(r.room||'')+'|'+(r.rent==null?'':r.rent);let n=5381;for(const ch of k)n=(n*33+ch.codePointAt(0))>>>0;return n.toString(36).slice(-5)};
 const onlyOf=()=>(location.hash.match(/^#([0-9a-z]{4,8})$/)||[])[1]||'';
 let ONLY=onlyOf();
 // 單間連結時，只要動任何篩選條件就回到全部物件
